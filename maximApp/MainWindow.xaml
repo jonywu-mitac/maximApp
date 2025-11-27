@@ -1,0 +1,174 @@
+﻿<Window x:Class="maximApp.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:maximApp"
+        mc:Ignorable="d"
+        Title="MainWindow" Height="600" Width="1000">
+    <Window.Resources>
+        <!-- 對所有 TextBox/TextBlock/RichTextBox 套用 Arrow 游標 2025/11/19/11:24-->
+        <Style TargetType="TextBox">
+            <Setter Property="Cursor" Value="Arrow"/>
+        </Style>
+        <Style TargetType="TextBlock">
+            <Setter Property="Cursor" Value="Arrow"/>
+        </Style>
+        <Style TargetType="RichTextBox">
+            <Setter Property="Cursor" Value="Arrow"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <!-- 兩列：頂部狀態列（80），下方為三欄內容 -->
+        <Grid.RowDefinitions>
+            <RowDefinition Height="50"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="120"/>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="300"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- 狀態 bar：置於最上方，與下方欄位同寬配置（使用內部 Grid 對齊三欄） -->
+        <Border Grid.Row="0" Grid.ColumnSpan="3" Margin="8,8,8,0" Background="#F0F0F0" BorderBrush="#E0E0E0" BorderThickness="0,0,0,1" CornerRadius="2">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="120"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="300"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- 左側：page 按鈕（與左側工具區寬度一致） -->
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0,8,0">
+                    <Button x:Name="PageButton" Content="page" Width="30" Height="30" VerticalAlignment="Center" Click="PageButton_Click"/>
+                </StackPanel>
+
+                <!-- 中間：狀態文字（置中）-->
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Center">
+                    <TextBlock x:Name="StatusTextBlock" Text="Ready" Foreground="#444" FontWeight="SemiBold"/>
+                </StackPanel>
+
+                <!-- 右側：簡單狀態（靠右）-->
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,8,0" >
+                    <TextBlock Text="Zoom: 100%" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- 左側工具區 -->
+        <StackPanel Grid.Row="1" Grid.Column="0" Background="#EEE" Margin="8,0,8,0">
+            <TextBlock FontWeight="Bold" Margin="0,0,0,8">工具 page </TextBlock>
+
+            <!-- 新增 Select/Move 工具 -->
+            <ToggleButton x:Name="SelectMoveToggle" Content="選取/移動" Margin="0,0,0,6" Height="30"/>
+
+            <ToggleButton x:Name="TextToolToggle" Content="文字工具" Margin="0,0,0,6" Height="30"/>
+            <!-- 可擴充其他工具 -->
+        </StackPanel>
+
+        <!-- 中間編輯區 -->
+        <Border Grid.Row="1" Grid.Column="1" Margin="8" BorderBrush="#999" BorderThickness="1" Background="White">
+            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                <Canvas x:Name="EditCanvas" Background="White" MinHeight="500" MinWidth="800"
+                        MouseLeftButtonDown="EditCanvas_MouseLeftButtonDown"
+                        MouseMove="EditCanvas_MouseMove"
+                        MouseLeftButtonUp="EditCanvas_MouseLeftButtonUp"/>
+            </ScrollViewer>
+        </Border>
+
+        <!-- 右側屬性設定區 -->
+        <StackPanel Grid.Row="1" Grid.Column="2" Margin="8" Background="#F7F7F7">
+            <TextBlock FontWeight="Bold" Margin="0,0,0,8">屬性</TextBlock>
+
+            <!-- Page 建立屬性面板（預設隱藏）-->
+            <StackPanel x:Name="PagePropertiesPanel" Visibility="Collapsed" Margin="0,0,0,12">
+                <TextBlock FontWeight="SemiBold" Margin="0,0,0,6">新增頁面</TextBlock>
+
+                <TextBlock>寬 (mm)</TextBlock>
+                <TextBox x:Name="PageWidthMmTextBox" Margin="0,4,0,8" ToolTip="輸入頁面寬度 (mm)" />
+
+                <TextBlock>高 (mm)</TextBlock>
+                <TextBox x:Name="PageHeightMmTextBox" Margin="0,4,0,8" ToolTip="輸入頁面高度 (mm)" />
+
+                <Button x:Name="ConfirmCreatePageButton" Content="確認建立頁面" Height="30" Click="ConfirmCreatePageButton_Click"/>
+            </StackPanel>
+
+            <TextBlock>文字內容</TextBlock>
+            <TextBox x:Name="ContentTextBox" Margin="0,4,0,8" IsEnabled="False" TextChanged="ContentTextBox_TextChanged"/>
+
+            <TextBlock>字體</TextBlock>
+            <ComboBox x:Name="FontComboBox" Margin="0,4,0,8" IsEnabled="False" SelectionChanged="FontComboBox_SelectionChanged"/>
+
+            <TextBlock>大小 (pt)</TextBlock>
+            <ComboBox x:Name="FontSizeComboBox"
+                      Margin="0,4,0,8" 
+                      IsEditable="True"
+                      IsTextSearchEnabled="False"
+                      StaysOpenOnEdit="False"
+                      VerticalAlignment="Center"
+                      ToolTip="輸入或選擇字型大小 (pt)"/>
+
+            <!-- 新增：顏色輸入格（左：色塊預覽，中：輸入格，右：Pantone 顯示） -->
+            <TextBlock>顏色</TextBlock>
+            <Grid Margin="0,4,0,8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="34"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="100"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- 左側：色塊預覽 -->
+                <Border x:Name="ColorPreviewBorder"
+                        Grid.Column="0"
+                        Width="28" Height="22"
+                        BorderBrush="#666"
+                        BorderThickness="1"
+                        Background="Transparent"
+                        Margin="0,0,6,0"
+                        VerticalAlignment="Center"
+                        CornerRadius="2"
+                        PreviewMouseLeftButtonDown="ColorInputTextBox_PreviewMouseLeftButtonDown"
+                        ToolTip="點選色塊開啟顏色選擇器；或直接輸入 HEX（範例：#FF00AA / F0A）"/>
+
+                <!-- 中間：顏色輸入欄（顯示 Hex / RGB） -->
+                <TextBox x:Name="ColorInputTextBox"
+                         Grid.Column="1"
+                         IsReadOnly="False"
+                         Background="White"
+                         VerticalAlignment="Center" />
+
+                <!-- 右側：顯示目前 PANTONE 色號 -->
+                <TextBlock x:Name="PantoneDisplayTextBlock"
+                           Grid.Column="2"
+                           VerticalAlignment="Center"
+                           Foreground="#333"
+                           Text="—"
+                           TextAlignment="Center"/>
+            </Grid>
+
+            <!-- 原本 RGB 欄位（保留以維持現有程式邏輯，隱藏於 UI） -->
+            <TextBlock Visibility="Collapsed">顏色 (RGB)</TextBlock>
+            <StackPanel Orientation="Horizontal" Margin="0,4,0,8" Visibility="Collapsed">
+                <TextBox x:Name="RTextBox" Width="40" Margin="0,0,6,0" IsEnabled="False" LostFocus="RgbTextBox_LostFocus" />
+                <TextBox x:Name="GTextBox" Width="40" Margin="0,0,6,0" IsEnabled="False" LostFocus="RgbTextBox_LostFocus" />
+                <TextBox x:Name="BTextBox" Width="40" IsEnabled="False" LostFocus="RgbTextBox_LostFocus" />
+            </StackPanel>
+
+            <Separator Margin="0,8"/>
+
+            <TextBlock FontStyle="Italic" FontSize="12" Foreground="#666">
+                1. 點選左側工具，然後在編輯區任意點擊新增或選取文字。<LineBreak/>
+                2. 點到空白處會還原為「選取/移動」工具。<LineBreak/>
+                3. 滑鼠或鍵盤上下滑動字體選單可預覽字體變化。<LineBreak/>
+                4. 使用者可手動輸入其他數值或下拉選擇大小。<LineBreak/>
+                5. 點選色票可開啟顏色選擇器。<LineBreak/>
+                6. 顏色選擇器有 CMYK PANTONE 兩個分頁。<LineBreak/>
+                7. HEX 可直接修改。<LineBreak/>
+                8. 如有對應的PANTONE編碼顯示於右側。<LineBreak/>
+            </TextBlock>
+        </StackPanel>
+    </Grid>
+</Window>

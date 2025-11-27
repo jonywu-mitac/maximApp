@@ -1,0 +1,150 @@
+﻿<Window x:Class="maximApp.ColorPickerWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="顏色選擇器" Width="520" Height="360" WindowStartupLocation="CenterOwner" ResizeMode="NoResize">
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- 預覽 -->
+        <StackPanel Orientation="Horizontal" Grid.Row="0" Margin="0,0,0,8">
+            <Border x:Name="PreviewBorder" Width="48" Height="28" BorderBrush="#666" BorderThickness="1" CornerRadius="3" Margin="0,0,8,0"/>
+            <TextBlock x:Name="PreviewHexText" VerticalAlignment="Center" FontWeight="Bold"/>
+        </StackPanel>
+
+        <!-- 新增：分頁（CMYK / PANTONE） -->
+        <TabControl Grid.Row="1" Margin="0">
+            <!-- CMYK 分頁（維持原樣：左側調色盤、右側 CMYK） -->
+            <TabItem Header="CMYK">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <!-- 左：調色盤 -->
+                        <ColumnDefinition Width="300"/>
+                        <!-- 右：直排 CMYK -->
+                    </Grid.ColumnDefinitions>
+
+                    <!-- 左：調色盤（點擊/拖曳以選色） -->
+                    <Border Grid.Column="0" Margin="0,0,8,0" BorderBrush="#CCC" BorderThickness="1" CornerRadius="4" Background="White">
+                        <Grid>
+                            <Image x:Name="PaletteImage"
+                                   Stretch="Fill"
+                                   HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                                   MouseLeftButtonDown="PaletteImage_MouseLeftButtonDown"
+                                   MouseMove="PaletteImage_MouseMove"
+                                   MouseLeftButtonUp="PaletteImage_MouseLeftButtonUp"
+                                   MouseLeave="PaletteImage_MouseLeave"
+                                   />
+                        </Grid>
+                    </Border>
+
+                    <!-- 右：直排 CMYK，保留 Pantone 輸入為隱藏（CMYK 分頁僅顯示 CMYK） -->
+                    <StackPanel Grid.Column="1" VerticalAlignment="Top">
+                        <TextBlock FontWeight="Bold">CMYK (0-100)</TextBlock>
+
+                        <StackPanel Margin="0,6,0,8">
+                            <StackPanel Orientation="Horizontal" Margin="0,4,0,4">
+                                <TextBlock Width="24" VerticalAlignment="Center">C:</TextBlock>
+                                <TextBox x:Name="DlgC" Width="80" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,4,0,4">
+                                <TextBlock Width="24" VerticalAlignment="Center">M:</TextBlock>
+                                <TextBox x:Name="DlgM" Width="80" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,4,0,4">
+                                <TextBlock Width="24" VerticalAlignment="Center">Y:</TextBlock>
+                                <TextBox x:Name="DlgY" Width="80" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,4,0,8">
+                                <TextBlock Width="24" VerticalAlignment="Center">K:</TextBlock>
+                                <TextBox x:Name="DlgK" Width="80" />
+                            </StackPanel>
+                        </StackPanel>
+
+                        <TextBlock FontSize="11" Foreground="#555" TextWrapping="Wrap" Margin="0,0,0,8">
+                            點擊或拖曳左側調色盤以選色；或輸入 CMYK（0-100）後離開欄位同步。切換到 PANTONE 分頁可使用色號選單。
+                        </TextBlock>
+
+                        <!-- 隱藏 RGB 欄位（保留供內部同步使用） -->
+                        <StackPanel Visibility="Collapsed">
+                            <TextBlock FontWeight="Bold">RGB</TextBlock>
+                            <StackPanel Orientation="Horizontal" Margin="0,4,0,8">
+                                <TextBox x:Name="DlgR" Width="50" Margin="0,0,6,0" />
+                                <TextBox x:Name="DlgG" Width="50" Margin="0,0,6,0" />
+                                <TextBox x:Name="DlgB" Width="50" />
+                            </StackPanel>
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+            </TabItem>
+
+            <!-- PANTONE 分頁（上方預覽與輸入，同列；下方為帶色塊與圖示的清單） -->
+            <TabItem Header="PANTONE">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- 上方：左側小預覽，右側 PANTONE 輸入欄（同一列） -->
+                    <DockPanel Grid.Row="0" LastChildFill="False" Margin="0,0,0,6">
+                        <Border x:Name="PantonePreviewBorder" Width="36" Height="36" BorderBrush="#666" BorderThickness="1" CornerRadius="3" Margin="0,0,8,0" DockPanel.Dock="Left"/>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock VerticalAlignment="Center" FontWeight="Bold" Margin="0,0,6,0">PANTONE</TextBlock>
+                            <TextBox x:Name="DlgPantone" Width="120" Margin="0,0,6,0"/>
+                            <TextBlock VerticalAlignment="Center">C</TextBlock>
+                        </StackPanel>
+                    </DockPanel>
+
+                    <!-- 下方：清單（ListBox 直接放在可伸展的 Grid，ScrollBar 將可用） -->
+                    <Grid Grid.Row="1">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- 直接放 ListBox（不要用 StackPanel 包住），讓它由父 Grid 的 * Row 高度約束 -->
+                        <ListBox x:Name="PantoneListBox" Margin="0"
+                                 VerticalAlignment="Stretch"
+                                 HorizontalAlignment="Stretch"
+                                 ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                 DisplayMemberPath="">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Padding="2">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="28"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="22"/>
+                                                <ColumnDefinition Width="22"/>
+                                            </Grid.ColumnDefinitions>
+
+                                            <!-- 色塊 -->
+                                            <Border Width="18" Height="18" Grid.Column="0" VerticalAlignment="Center" CornerRadius="2" BorderBrush="#666" BorderThickness="1">
+                                                <Border.Background>
+                                                    <SolidColorBrush Color="{Binding Color}" />
+                                                </Border.Background>
+                                            </Border>
+
+                                            <!-- 色號文字 -->
+                                            <TextBlock Text="{Binding Name}" Grid.Column="1" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </Grid>
+                </Grid>
+            </TabItem>
+        </TabControl>
+
+        <!-- 按鈕 -->
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,0,0">
+            <Button Width="80" Margin="0,0,8,0" Click="Ok_Click">OK</Button>
+            <Button Width="80" Click="Cancel_Click">取消</Button>
+        </StackPanel>
+    </Grid>
+</Window>
